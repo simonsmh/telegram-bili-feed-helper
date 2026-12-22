@@ -1,7 +1,7 @@
+import json
 import re
 from functools import cached_property
 
-import orjson
 from httpx import HTTPStatusError
 
 from ...storage.cache import RedisCache
@@ -39,7 +39,7 @@ class Live(Feed):
             cache = None
         # 2.拉取直播
         if cache:
-            self.rawcontent = orjson.loads(cache)  # type: ignore
+            self.rawcontent = json.loads(cache)  # type: ignore
             logger.info(f"拉取直播缓存: {self.room_id}")
         else:
             try:
@@ -60,7 +60,7 @@ class Live(Feed):
             try:
                 await RedisCache().set(
                     self.cache_key["live"],
-                    orjson.dumps(self.rawcontent),
+                    json.dumps(self.rawcontent),
                     ex=CACHES_TIMER["LIVE"],
                     nx=True,
                 )

@@ -1,9 +1,9 @@
 import asyncio
+import json
 import os
 import re
 from functools import cached_property
 
-import orjson
 from bs4 import BeautifulSoup
 from bs4.element import Tag
 from httpx import HTTPStatusError
@@ -59,7 +59,7 @@ class Read(Feed):
         # 2.拉取文章
         if cache_base:
             logger.info(f"拉取文章页面缓存: {self.read_id}")
-            cv_content = orjson.loads(cache_base)  # type: ignore
+            cv_content = json.loads(cache_base)  # type: ignore
         else:
             try:
                 resp = await checked_request(self.client, "GET", self.url, LINK_HOSTS)
@@ -72,7 +72,7 @@ class Read(Feed):
             cv_init = re.search(r"window\.__INITIAL_STATE__=(.*?);\(function\(\)", resp.text)
             if not cv_init:
                 raise ParserException(f"文章页面内容获取错误:{self.read_id}", self.rawurl, cv_init)
-            cv_content = orjson.loads(cv_init.group(1))
+            cv_content = json.loads(cv_init.group(1))
         self.uid = cv_content.get("readInfo").get("author").get("mid")
         self.user = cv_content.get("readInfo").get("author").get("name")
         self.content = cv_content.get("readInfo").get("summary")
@@ -90,7 +90,7 @@ class Read(Feed):
             try:
                 cache_base = await RedisCache().set(
                     self.cache_key["read:page"],
-                    orjson.dumps(cv_content),
+                    json.dumps(cv_content),
                     ex=CACHES_TIMER["READ"],
                     nx=True,
                 )
@@ -115,7 +115,7 @@ class Read(Feed):
                 result = await telegraph.create_account("bilifeedbot", "bilifeedbot", "https://t.me/bilifeedbot")
                 logger.info(f"Telegraph create_account: {result}")
             try:
-                article = orjson.loads(article_content)
+                article = json.loads(article_content)
                 result = article.get("ops")[0].get("insert").split("\n")
                 logger.info(result)
                 graphurl = (
@@ -126,7 +126,7 @@ class Read(Feed):
                         author_url=self.url,
                     )
                 ).get("url")
-            except orjson.JSONDecodeError:
+            except json.JSONDecodeError:
                 article = BeautifulSoup(article_content, "lxml")
                 if not isinstance(article, Tag):
                     raise ParserException("文章内容解析错误", self.rawurl, cv_content)
@@ -157,7 +157,7 @@ class Read(Feed):
             try:
                 await RedisCache().set(
                     self.cache_key["read:graphurl"],
-                    orjson.dumps(graphurl),
+                    json.dumps(graphurl),
                     ex=CACHES_TIMER["READ"],
                     nx=True,
                 )

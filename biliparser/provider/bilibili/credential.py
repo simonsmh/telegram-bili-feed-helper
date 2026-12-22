@@ -1,6 +1,6 @@
 import asyncio
+import json
 
-import orjson
 from bilibili_api import Credential
 from loguru import logger
 
@@ -51,7 +51,7 @@ class CredentialFactory:
                 try:
                     result = await RedisCache().get("credential")
                     if result:
-                        self._credential = self._from_cookies(orjson.loads(result))
+                        self._credential = self._from_cookies(json.loads(result))
                         logger.info("Credential 从 Redis 加载成功")
                     else:
                         logger.info("Redis 中无 Bilibili credential，请管理员使用 /login 扫码登录")
@@ -69,7 +69,7 @@ class CredentialFactory:
                     try:
                         await RedisCache().set(
                             "credential",
-                            orjson.dumps(self._to_cookies(self._credential)),
+                            json.dumps(self._to_cookies(self._credential)),
                             ex=CACHES_TIMER["CREDENTIAL"],
                         )
                         logger.info("Credential 已保存到 Redis")
@@ -87,7 +87,7 @@ class CredentialFactory:
             self._credential = credential
             await RedisCache().set(
                 "credential",
-                orjson.dumps(self._to_cookies(credential)),
+                json.dumps(self._to_cookies(credential)),
                 ex=CACHES_TIMER["CREDENTIAL"],
             )
             logger.info("Credential 已更新并保存到 Redis")
