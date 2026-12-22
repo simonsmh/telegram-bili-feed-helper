@@ -1,7 +1,6 @@
+import json
 import re
 from functools import cached_property, lru_cache, reduce
-
-import orjson
 
 from ...storage.cache import RedisCache
 from ...utils import (
@@ -149,7 +148,7 @@ class Opus(Feed):
             cache = None
         # 2.拉取动态
         if cache:
-            self.detailcontent = orjson.loads(cache)  # type: ignore
+            self.detailcontent = json.loads(cache)  # type: ignore
             logger.info(f"拉取动态缓存: {self.dynamic_id}")
         else:
             try:
@@ -169,7 +168,7 @@ class Opus(Feed):
             try:
                 await RedisCache().set(
                     self.cache_key["opus:dynamic_id"],
-                    orjson.dumps(self.detailcontent),
+                    json.dumps(self.detailcontent),
                     ex=CACHES_TIMER["OPUS"],
                     nx=True,
                 )

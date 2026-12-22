@@ -112,9 +112,8 @@ async def test_article_media_blocks_cached_metadata_and_redirects(monkeypatch, t
 @pytest.mark.parametrize("scalar", [True, False])
 @pytest.mark.parametrize("cached", [True, False])
 async def test_article_fetch_uses_canonical_host_and_checks_cached_images(monkeypatch, field, scalar, cached):
+    import json
     from unittest.mock import AsyncMock
-
-    import orjson
 
     from biliparser.provider.bilibili.read import Read
 
@@ -127,21 +126,21 @@ async def test_article_fetch_uses_canonical_host_and_checks_cached_images(monkey
         }
     }
     cache = AsyncMock()
-    cache.get.side_effect = [orjson.dumps(article) if cached else None, "https://telegra.ph/article"]
+    cache.get.side_effect = [json.dumps(article) if cached else None, "https://telegra.ph/article"]
     monkeypatch.setattr("biliparser.provider.bilibili.read.RedisCache", lambda: cache)
     monkeypatch.setattr(Read, "parse_reply", AsyncMock(return_value={}))
     requests = []
 
     def handler(request):
         requests.append(str(request.url))
-        return httpx.Response(200, text="window.__INITIAL_STATE__=" + orjson.dumps(article).decode() + ";(function()")
+        return httpx.Response(200, text="window.__INITIAL_STATE__=" + json.dumps(article) + ";(function()")
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         result = await Read("https://www.bilibili.com/read/mobile?id=123", client).handle()
         assert result.mediaurls == ["https://i0.hdslb.com/image"]
         assert requests == ([] if cached else ["https://www.bilibili.com/read/cv123"])
         article["readInfo"][field] = "http://127.0.0.1/secret" if scalar else ["http://127.0.0.1/secret"]
-        cache.get.side_effect = [orjson.dumps(article)]
+        cache.get.side_effect = [json.dumps(article)]
         with pytest.raises(ParserException):
             await Read("https://www.bilibili.com/read/cv123", client).handle()
         with pytest.raises(ParserException):

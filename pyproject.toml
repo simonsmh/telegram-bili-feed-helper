@@ -14,11 +14,10 @@ dependencies = [
     "python-telegram-bot[all]",
     "redis",
     "telegraph[aio]",
-    "tortoise-orm[accel]",
+    "tortoise-orm",
     "bilibili-api-python",
     "tqdm",
     "async-timeout",
-    "orjson",
     "httpx[http2]",
     "discord-py>=2.3",
 ]

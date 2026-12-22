@@ -1,4 +1,5 @@
 import datetime
+import json
 import math
 import os
 import re
@@ -6,7 +7,6 @@ from difflib import SequenceMatcher
 from functools import cached_property
 from urllib.parse import parse_qs, urlparse
 
-import orjson
 from bilibili_api import video
 
 from ...storage.cache import RedisCache
@@ -306,7 +306,7 @@ class Video(Feed):
                 # 2.拉取番剧
                 self.clear_cached_properties()
                 if cache:
-                    self.epcontent = orjson.loads(cache)  # type: ignore
+                    self.epcontent = json.loads(cache)  # type: ignore
                     logger.info(f"拉取番剧缓存:epid {self.epid}" if self.epid else f"拉取番剧缓存:ssid {self.ssid}")
                 else:
                     try:
@@ -345,7 +345,7 @@ class Video(Feed):
                         ]:
                             await RedisCache().set(
                                 key,
-                                orjson.dumps(self.epcontent),
+                                json.dumps(self.epcontent),
                                 ex=CACHES_TIMER["BANGUMI"],
                                 nx=True,
                             )
@@ -367,7 +367,7 @@ class Video(Feed):
         # 2.拉取视频
         self.clear_cached_properties()
         if cache:
-            self.infocontent = orjson.loads(cache)  # type: ignore
+            self.infocontent = json.loads(cache)  # type: ignore
             logger.info(f"拉取视频缓存:{self.aid or self.bvid}")
         else:
             try:
@@ -406,7 +406,7 @@ class Video(Feed):
                 for key in [self.cache_key["video:aid"], self.cache_key["video:bvid"]]:
                     await RedisCache().set(
                         key,
-                        orjson.dumps(self.infocontent),
+                        json.dumps(self.infocontent),
                         ex=CACHES_TIMER["VIDEO"],
                         nx=True,
                     )

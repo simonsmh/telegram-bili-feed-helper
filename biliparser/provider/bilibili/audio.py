@@ -1,7 +1,6 @@
+import json
 import re
 from functools import cached_property
-
-import orjson
 
 from ...storage.cache import RedisCache
 from ...utils import (
@@ -46,7 +45,7 @@ class Audio(Feed):
             cache = None
         # 2.拉取音频
         if cache:
-            self.infocontent = orjson.loads(cache)  # type: ignore
+            self.infocontent = json.loads(cache)  # type: ignore
             logger.info(f"拉取音频缓存: {self.audio_id}")
         else:
             try:
@@ -65,7 +64,7 @@ class Audio(Feed):
             try:
                 await RedisCache().set(
                     self.cache_key["audio:info"],
-                    orjson.dumps(self.infocontent),
+                    json.dumps(self.infocontent),
                     ex=CACHES_TIMER["AUDIO"],
                     nx=True,
                 )
@@ -87,7 +86,7 @@ class Audio(Feed):
             cache = None
         # 2.拉取音频
         if cache:
-            self.mediacontent = orjson.loads(cache)  # type: ignore
+            self.mediacontent = json.loads(cache)  # type: ignore
             logger.info(f"拉取音频缓存: {self.audio_id}")
         else:
             try:
@@ -112,7 +111,7 @@ class Audio(Feed):
             try:
                 await RedisCache().set(
                     self.cache_key["audio:media"],
-                    orjson.dumps(self.mediacontent),
+                    json.dumps(self.mediacontent),
                     ex=CACHES_TIMER["AUDIO"],
                     nx=True,
                 )

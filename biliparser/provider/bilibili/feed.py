@@ -1,3 +1,4 @@
+import json
 import os
 import random
 import re
@@ -5,7 +6,6 @@ from abc import ABC, abstractmethod
 from functools import cached_property
 
 import httpx
-import orjson
 
 from ...storage.cache import RedisCache
 from ...utils import (
@@ -167,7 +167,7 @@ class Feed(ABC):
             cache = None
         # 2.拉取评论
         if cache:
-            reply = orjson.loads(cache)  # type: ignore
+            reply = json.loads(cache)  # type: ignore
             logger.info(f"拉取评论缓存: {oid}")
         else:
             try:
@@ -205,7 +205,7 @@ class Feed(ABC):
             try:
                 await RedisCache().set(
                     cache_key,
-                    orjson.dumps(reply),
+                    json.dumps(reply),
                     ex=CACHES_TIMER["REPLY"],
                     nx=True,
                 )
